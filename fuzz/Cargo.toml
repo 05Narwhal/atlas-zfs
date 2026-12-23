@@ -1,0 +1,27 @@
+[package]
+name = "atlas-zfs-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+atlas-zfs = { path = "..", features = ["test-util"] }
+atlas-fs-core = { path = "../../atlas-fs-core" }
+
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "labels"
+path = "fuzz_targets/labels.rs"
+test = false
+doc = false
+bench = false
