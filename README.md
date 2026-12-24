@@ -18,6 +18,32 @@ The layout follows Sun's "ZFS On-Disk Specification" and was checked against poo
 OpenZFS 2.4 and against what `zdb -l` and `zpool import -d` say about them. No OpenZFS source was
 read.
 
+## Quick start
+
+Give it every disk you have, as `atlas-fs-core` block sources.
+
+```rust,no_run
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use atlas_fs_core::io::block::BlockSource;
+
+fn pools(disks: Vec<Arc<dyn BlockSource>>) -> atlas_fs_core::error::Result<()> {
+    let mut groups = BTreeMap::new();
+    for disk in disks {
+        if let Some(member) = atlas_zfs::probe(disk.as_ref())? {
+            groups.entry(member.pool_guid).or_insert_with(Vec::new).push((member, disk));
+        }
+    }
+    for members in groups.values() {
+        let found: Vec<_> = members.iter().map(|(member, _)| member).collect();
+        let pool = atlas_zfs::assemble(&found)?;
+        println!("{}: {:?}, {} of {} devices", pool.name, pool.health, pool.present, pool.devices);
+    }
+    Ok(())
+}
+```
+
 ## Capabilities
 
 <!-- capabilities:zfs-pool -->
