@@ -12,7 +12,9 @@
 //! - [`probe`] says whether a device or partition is part of a pool. Each device carries four
 //!   copies of the label; only a copy whose checksum holds counts.
 //! - [`assemble`] takes the members of one pool and describes it.
-
+//!
+//! The guide below covers each topic.
+#![doc = include_str!("../docs/guide.md")]
 // On-disk values are hostile: no unchecked arithmetic, casts or indexing. CI denies warnings, so
 // each lint is also the clippy gate. Unit tests are exempt.
 #![warn(
